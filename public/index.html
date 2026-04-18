@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1 Aninho do Murilo 🐄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- Header -->
+    <header class="hero">
+      <div class="hero-decoration top">🌻 🐔 🌻 🐄 🌻 🐔 🌻</div>
+      <div class="hero-content">
+        <p class="hero-sub">Você está convidado para o</p>
+        <h1 class="hero-title">1 Aninho do<br /><span>Murilo</span></h1>
+        <div class="hero-details">
+          <div class="detail-item">📅 <strong>09 de maio</strong> · sábado</div>
+          <div class="detail-item">⏰ <strong>16h00</strong></div>
+          <div class="detail-item">📍 Av. Getúlio Vargas, 2268 · Jacareí<br /><small>salão de festa</small></div>
+        </div>
+      </div>
+      <div class="hero-decoration bottom">🌾 🐣 🌾 🐖 🌾 🐣 🌾</div>
+    </header>
+
+    <!-- Form Card -->
+    <main class="card">
+      <div class="fence-top"></div>
+
+      <h2 class="card-title">Confirme sua presença</h2>
+      <p class="card-subtitle">Preencha os dados abaixo para garantir seu lugar na festa!</p>
+
+      <form id="rsvp-form" novalidate>
+        <div id="guests-container">
+          <!-- Guest 1 (titular) -->
+          <div class="guest-block" data-index="0">
+            <div class="guest-header">
+              <span class="guest-icon">🤠</span>
+              <span class="guest-label">Seu nome</span>
+            </div>
+            <div class="field-group">
+              <label for="nome-0">Nome completo <span class="required">*</span></label>
+              <input type="text" id="nome-0" name="nome-0" placeholder="Digite seu nome completo" autocomplete="name" required />
+            </div>
+            <div class="field-group">
+              <label for="cpf-0">CPF <span class="required">*</span></label>
+              <input type="text" id="cpf-0" name="cpf-0" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" required />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="add-guest-btn" class="btn-secondary">
+          <span>＋</span> Adicionar acompanhante
+        </button>
+
+        <!-- Privacy notice -->
+        <div class="privacy-notice">
+          <span class="lock-icon">🔒</span>
+          <p>Os dados informados (nome e CPF) serão utilizados <strong>exclusivamente para liberação na portaria</strong> e controle de acesso ao evento. Nenhuma informação será compartilhada com terceiros.</p>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">
+          🎉 Confirmar presença
+        </button>
+      </form>
+    </main>
+
+    <!-- Success message (hidden) -->
+    <div id="success-card" class="card success-card hidden">
+      <div class="fence-top"></div>
+      <div class="success-content">
+        <div class="success-icon">🎊</div>
+        <h2>Presença confirmada!</h2>
+        <p>Que ótimo! <strong id="success-name"></strong>, te esperamos no<br />aniversário do nosso pequeno Murilo! 🐄🌻</p>
+        <p class="success-detail">09 de maio · sábado · 16h00<br />Av. Getúlio Vargas, 2268 · Jacareí</p>
+        <button class="btn-secondary" onclick="resetForm()">Confirmar outra pessoa</button>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      🐄 Fazendinha do Murilo · 1 Aninho 🐄
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
