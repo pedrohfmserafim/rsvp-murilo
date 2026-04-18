@@ -1,38 +1,27 @@
 const express = require('express');
-const { google } = require('googleapis');
+const xlsx = require('xlsx');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
+const EXCEL_FILE = path.join(__dirname, 'confirmacoes.xlsx');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-function getAuth() {
-  const credentials = JSON.parse(process.env.GOOGLE_CREDENTIALS);
-  return new google.auth.GoogleAuth({
-    credentials,
-    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-  });
-}
-
-async function ensureHeader(sheets) {
-  const res = await sheets.spreadsheets.values.get({
-    spreadsheetId: SPREADSHEET_ID,
-    range: 'Confirmações!A1',
-  });
-  if (!res.data.values) {
-    await sheets.spreadsheets.values.update({
-      spreadsheetId: SPREADSHEET_ID,
-      range: 'Confirmações!A1',
-      valueInputOption: 'USER_ENTERED',
-      requestBody: { values: [['Data/Hora', 'Nome Completo', 'CPF', 'Tipo']] },
-    });
+function getOrCreateWorkbook() {
+  if (fs.existsSync(EXCEL_FILE)) {
+    return xlsx.readFile(EXCEL_FILE);
   }
+  const wb = xlsx.utils.book_new();
+  const ws = xlsx.utils.aoa_to_sheet([['Data/Hora', 'Nome Completo', 'CPF', 'Tipo']]);
+  ws['!cols'] = [{ wch: 20 }, { wch: 35 }, { wch: 16 }, { wch: 16 }];
+  xlsx.utils.book_append_sheet(wb, ws, 'Confirmações');
+  return wb;
 }
 
-app.post('/api/confirmar', async (req, res) => {
+app.post('/api/confirmar', (req, res) => {
   const { convidados } = req.body;
 
   if (!convidados || !Array.isArray(convidados) || convidados.length === 0) {
@@ -45,30 +34,27 @@ app.post('/api/confirmar', async (req, res) => {
   }
 
   try {
-    const auth = getAuth();
-    const sheets = google.sheets({ version: 'v4', auth });
-    await ensureHeader(sheets);
-
+    const wb = getOrCreateWorkbook();
+    const ws = wb.Sheets['Confirmações'];
     const now = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-    const rows = convidados.map((c, i) => [
-      now,
-      c.nome.trim(),
-      c.cpf.trim(),
-      i === 0 ? 'Titular' : `Acompanhante ${i}`,
-    ]);
 
-    await sheets.spreadsheets.values.append({
-      spreadsheetId: SPREADSHEET_ID,
-      range: 'Confirmações!A:D',
-      valueInputOption: 'USER_ENTERED',
-      requestBody: { values: rows },
+    convidados.forEach((c, i) => {
+      xlsx.utils.sheet_add_aoa(ws, [[now, c.nome.trim(), c.cpf.trim(), i === 0 ? 'Titular' : `Acompanhante ${i}`]], { origin: -1 });
     });
 
+    xlsx.writeFile(wb, EXCEL_FILE);
     res.json({ success: true, total: convidados.length });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Erro ao salvar confirmação. Tente novamente.' });
+    res.status(500).json({ error: 'Erro ao salvar confirmação.' });
   }
+});
+
+app.get('/admin/download', (req, res) => {
+  if (!fs.existsSync(EXCEL_FILE)) {
+    return res.status(404).send('Nenhuma confirmação registrada ainda.');
+  }
+  res.download(EXCEL_FILE, 'confirmacoes-murilo.xlsx');
 });
 
 app.listen(PORT, () => {
