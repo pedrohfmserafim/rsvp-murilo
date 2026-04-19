@@ -57,6 +57,8 @@ app.get('/admin/download', (req, res) => {
   res.download(EXCEL_FILE, 'confirmacoes-murilo.xlsx');
 });
 
+app.get('/ping', (req, res) => res.send('ok'));
+
 app.listen(PORT, () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
 });
